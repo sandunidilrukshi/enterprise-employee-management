@@ -1,0 +1,9 @@
+CREATE TABLE IF NOT EXISTS employees (
+    id SERIAL PRIMARY KEY,
+    full_name VARCHAR(120) NOT NULL,
+    email VARCHAR(150) UNIQUE NOT NULL,
+    department VARCHAR(100) NOT NULL,
+    job_title VARCHAR(100) NOT NULL,
+    salary NUMERIC(12,2) NOT NULL CHECK (salary >= 0),
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
