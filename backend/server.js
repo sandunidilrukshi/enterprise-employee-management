@@ -168,8 +168,12 @@ app.delete("/api/employees/:id", async (req, res) => {
     }
 });
 
-const PORT = process.env.PORT || 3000;
+module.exports = app;
 
-app.listen(PORT, "127.0.0.1", () => {
-    console.log(`Server running at http://localhost:${PORT}`);
-});
+if (require.main === module) {
+    const PORT = process.env.PORT || 3000;
+
+    app.listen(PORT, "127.0.0.1", () => {
+        console.log(`Server running at http://localhost:${PORT}`);
+    });
+}
