@@ -1,0 +1,52 @@
+
+flowchart TB
+    Internet((Internet))
+
+    subgraph AWS["AWS - Singapore Region"]
+        subgraph VPC["Enterprise-Cloud-VPC | 10.20.0.0/16"]
+            IGW["Internet Gateway"]
+
+            subgraph AZA["Availability Zone 1b"]
+                PA["Public Subnet A<br/>10.20.1.0/24"]
+                AA["App Private A<br/>10.20.11.0/24"]
+                DA["DB Private A<br/>10.20.21.0/24"]
+            end
+
+            subgraph AZB["Availability Zone 1a"]
+                PB["Public Subnet B<br/>10.20.2.0/24"]
+                AB["App Private B<br/>10.20.12.0/24"]
+                DB["DB Private B<br/>10.20.22.0/24"]
+            end
+
+            PRT["Public Route Table"]
+            PRIVRT["Private Route Table"]
+
+            SG["ALB-SG | APP-SG | DB-SG"]
+            NACL["Public-NACL | Private-NACL"]
+        end
+    end
+
+    subgraph LOCAL["Local WSL Ubuntu Environment"]
+        NGINX["Nginx Web Server"]
+        APP["Node.js + Express API"]
+        PG["PostgreSQL Database"]
+        MON["Linux Monitoring"]
+        AUTO["Bash Automation"]
+    end
+
+    Internet --> IGW
+    IGW --> PRT
+    PRT --> PA
+    PRT --> PB
+    PRIVRT --> AA
+    PRIVRT --> AB
+    PRIVRT --> DA
+    PRIVRT --> DB
+
+    NACL --- VPC
+    SG --- VPC
+
+    NGINX --> APP
+    APP --> PG
+    MON --- LOCAL
+    AUTO --- LOCAL
