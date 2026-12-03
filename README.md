@@ -61,3 +61,56 @@ This project provided practical experience in cloud networking, security, Linux 
 
 It demonstrates the integration of networking and cloud technologies in an enterprise-oriented project.
 
+
+---
+
+## Architecture Diagram
+
+![Enterprise Cloud Architecture](screenshots/Phase-08-Final-Project/08-05-Final-Architecture.png)
+
+For the editable Mermaid source, see:
+[docs/architecture.mmd](docs/architecture.mmd)
+
+## Project Evidence & Screenshots
+
+The repository includes implementation evidence organized by project phase.
+
+| Phase | Evidence |
+|---|---|
+| Phase 01 | [AWS Fundamentals](screenshots/Phase-01-AWS-Fundamentals/) |
+| Phase 02 | [Cloud Networking](screenshots/Phase-02-Cloud-Networking/) |
+| Phase 03 | [Server Infrastructure](screenshots/Phase-03-Server-Infrastructure/) |
+| Phase 04 | [Application & Database](screenshots/Phase-04-Application-Database/) |
+| Phase 05 | [Cloud Security](screenshots/Phase-05-Cloud-Security/) |
+| Phase 06 | [Monitoring](screenshots/Phase-06-Monitoring/) |
+| Phase 07 | [Automation & CI/CD](screenshots/Phase-07-Automation-CICD/) |
+| Phase 08 | [Final Project](screenshots/Phase-08-Final-Project/) |
+
+## Technical Documentation
+
+- [Final Project Report](docs/FINAL-PROJECT-REPORT.md)
+- [Architecture Source](docs/architecture.mmd)
+- [Automation Scripts](scripts/)
+- [GitHub Actions CI Workflow](.github/workflows/ci.yml)
+
+## Verification
+
+- GitHub Actions CI workflow successfully passed.
+- PostgreSQL backup and isolated restore were tested.
+- Automated API tests were implemented.
+- Sensitive environment files are excluded from Git.
+- AWS infrastructure was audited in the Singapore region.
+
+## Deployment Scope
+
+The AWS VPC networking infrastructure was implemented in AWS.
+
+The Linux application environment, Node.js application and PostgreSQL database run locally using WSL Ubuntu.
+
+EC2, RDS and Application Load Balancer workloads were not deployed.
+
+## Cost Verification
+
+AWS billing screenshots recorded an estimated December 2026 cost of USD 0.00 and an available promotional credit balance of USD 100.00 at the time of verification.
+
+These values represent the account status at the time captured and are not a guarantee of future costs.
