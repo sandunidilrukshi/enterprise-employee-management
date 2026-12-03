@@ -1,52 +1,137 @@
 
+
 flowchart TB
-    Internet((Internet))
 
-    subgraph AWS["AWS - Singapore Region"]
-        subgraph VPC["Enterprise-Cloud-VPC | 10.20.0.0/16"]
-            IGW["Internet Gateway"]
+    INTERNET(("INTERNET"))
 
-            subgraph AZA["Availability Zone 1b"]
-                PA["Public Subnet A<br/>10.20.1.0/24"]
-                AA["App Private A<br/>10.20.11.0/24"]
-                DA["DB Private A<br/>10.20.21.0/24"]
+    subgraph AWS["AWS CLOUD | ASIA PACIFIC - SINGAPORE (ap-southeast-1)"]
+
+        subgraph VPC["ENTERPRISE-CLOUD-VPC | 10.20.0.0/16"]
+
+            IGW["Internet Gateway<br/>Enterprise-IGW"]
+
+            subgraph ROUTING["ROUTING LAYER"]
+
+                PUBLIC_RT["PUBLIC ROUTE TABLE<br/>0.0.0.0/0 → IGW<br/>10.20.0.0/16 → local"]
+
+                PRIVATE_RT["PRIVATE ROUTE TABLE<br/>10.20.0.0/16 → local only<br/>No Internet Gateway route"]
             end
 
-            subgraph AZB["Availability Zone 1a"]
-                PB["Public Subnet B<br/>10.20.2.0/24"]
-                AB["App Private B<br/>10.20.12.0/24"]
-                DB["DB Private B<br/>10.20.22.0/24"]
+            subgraph AZ_GROUP["TWO AVAILABILITY ZONES"]
+
+                subgraph AZ_1A["AVAILABILITY ZONE 1a"]
+
+                    direction TB
+
+                    PUB_B["PUBLIC SUBNET B<br/>10.20.2.0/24"]
+
+                    APP_B["PRIVATE APP SUBNET B<br/>10.20.12.0/24"]
+
+                    DB_B["PRIVATE DB SUBNET B<br/>10.20.22.0/24"]
+
+                end
+
+                subgraph AZ_1B["AVAILABILITY ZONE 1b"]
+
+                    direction TB
+
+                    PUB_A["PUBLIC SUBNET A<br/>10.20.1.0/24"]
+
+                    APP_A["PRIVATE APP SUBNET A<br/>10.20.11.0/24"]
+
+                    DB_A["PRIVATE DB SUBNET A<br/>10.20.21.0/24"]
+
+                end
+
             end
 
-            PRT["Public Route Table"]
-            PRIVRT["Private Route Table"]
+            subgraph SECURITY["NETWORK SECURITY CONTROLS"]
 
-            SG["ALB-SG | APP-SG | DB-SG"]
-            NACL["Public-NACL | Private-NACL"]
+                PUBLIC_NACL["PUBLIC-NACL<br/>Associated with Public A and B"]
+
+                PRIVATE_NACL["PRIVATE-NACL<br/>Associated with App A, B<br/>and Database A, B"]
+
+                SGS["SECURITY GROUPS CREATED<br/>ALB-SG | APP-SG | DB-SG<br/>(Created; no AWS workloads deployed)"]
+
+            end
+
+            DEPLOYMENT_NOTE["AWS WORKLOAD DEPLOYMENT STATUS<br/>No EC2 / ALB / RDS deployed<br/>Networking infrastructure only"]
+
         end
     end
 
-    subgraph LOCAL["Local WSL Ubuntu Environment"]
-        NGINX["Nginx Web Server"]
-        APP["Node.js + Express API"]
-        PG["PostgreSQL Database"]
-        MON["Linux Monitoring"]
-        AUTO["Bash Automation"]
+    subgraph LOCAL["LOCAL DEVELOPMENT ENVIRONMENT | WSL UBUNTU"]
+
+        direction TB
+
+        NGINX["NGINX WEB SERVER<br/>Local HTTP Entry"]
+
+        NODE["NODE.JS + EXPRESS<br/>REST API<br/>Port 3000"]
+
+        POSTGRES["POSTGRESQL 18<br/>enterprise_db<br/>Port 5432"]
+
+        subgraph LOCAL_OPS["LOCAL OPERATIONS"]
+
+            MONITOR["LINUX MONITORING<br/>CPU | RAM | Disk | Network"]
+
+            AUTOMATION["BASH AUTOMATION<br/>Start | Stop | Backup | Restore<br/>Health Check | Log Monitoring"]
+
+        end
+
     end
 
-    Internet --> IGW
-    IGW --> PRT
-    PRT --> PA
-    PRT --> PB
-    PRIVRT --> AA
-    PRIVRT --> AB
-    PRIVRT --> DA
-    PRIVRT --> DB
+    subgraph DEVOPS["VERSION CONTROL & CI/CD"]
 
-    NACL --- VPC
-    SG --- VPC
+        GITHUB["GITHUB REPOSITORY<br/>Enterprise Employee Management"]
 
-    NGINX --> APP
-    APP --> PG
-    MON --- LOCAL
-    AUTO --- LOCAL
+        CI["GITHUB ACTIONS<br/>Automated CI Workflow"]
+
+    end
+
+    INTERNET --> IGW
+    IGW --> PUBLIC_RT
+
+    PUBLIC_RT --> PUB_A
+    PUBLIC_RT --> PUB_B
+
+    PRIVATE_RT --> APP_A
+    PRIVATE_RT --> APP_B
+    PRIVATE_RT --> DB_A
+    PRIVATE_RT --> DB_B
+
+    PUBLIC_NACL -.-> PUB_A
+    PUBLIC_NACL -.-> PUB_B
+
+    PRIVATE_NACL -.-> APP_A
+    PRIVATE_NACL -.-> APP_B
+    PRIVATE_NACL -.-> DB_A
+    PRIVATE_NACL -.-> DB_B
+
+    NGINX --> NODE
+    NODE --> POSTGRES
+
+    MONITOR -.-> LOCAL
+    AUTOMATION -.-> LOCAL
+
+    GITHUB --> CI
+
+    classDef internet fill:#dbeafe,stroke:#2563eb,color:#172554,stroke-width:2px
+    classDef gateway fill:#fef3c7,stroke:#d97706,color:#78350f,stroke-width:2px
+    classDef public fill:#dcfce7,stroke:#16a34a,color:#14532d,stroke-width:2px
+    classDef app fill:#dbeafe,stroke:#2563eb,color:#1e3a8a,stroke-width:2px
+    classDef database fill:#fce7f3,stroke:#db2777,color:#831843,stroke-width:2px
+    classDef security fill:#fee2e2,stroke:#dc2626,color:#7f1d1d,stroke-width:2px
+    classDef local fill:#ede9fe,stroke:#7c3aed,color:#4c1d95,stroke-width:2px
+    classDef note fill:#f3f4f6,stroke:#4b5563,color:#111827,stroke-width:2px
+    classDef ci fill:#cffafe,stroke:#0891b2,color:#164e63,stroke-width:2px
+
+    class INTERNET internet
+    class IGW gateway
+    class PUB_A,PUB_B,PUBLIC_RT public
+    class APP_A,APP_B,PRIVATE_RT app
+    class DB_A,DB_B database
+    class PUBLIC_NACL,PRIVATE_NACL,SGS security
+    class NGINX,NODE,POSTGRES,MONITOR,AUTOMATION local
+    class DEPLOYMENT_NOTE note
+    class GITHUB,CI ci
+
